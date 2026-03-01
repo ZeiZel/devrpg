@@ -1,0 +1,29 @@
+.card {
+  border-radius: 12px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.info {
+  flex: 1;
+}
+
+.name {
+  margin: 0 !important;
+}
+
+.stats {
+  padding-top: 16px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.level {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

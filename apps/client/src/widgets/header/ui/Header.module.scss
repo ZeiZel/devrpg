@@ -1,0 +1,94 @@
+@use '../../../shared/styles/variables' as *;
+@use '../../../shared/styles/mixins' as *;
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: $z-sticky;
+  background: var(--bg-primary);
+  box-shadow: $shadow-sm;
+  padding: 0;
+
+  :global(.ant-menu) {
+    background: transparent;
+    border: none;
+  }
+}
+
+.container {
+  @include flex-between;
+  max-width: $breakpoint-xl;
+  margin: 0 auto;
+  padding: 0 $spacing-md;
+  height: 64px;
+
+  @include md {
+    padding: 0 $spacing-lg;
+  }
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--primary-color);
+  text-decoration: none;
+  margin-right: $spacing-lg;
+
+  &:hover {
+    color: var(--primary-hover);
+  }
+}
+
+.nav {
+  flex: 1;
+  display: none;
+
+  @include md {
+    display: flex;
+  }
+}
+
+.actions {
+  @include flex-center;
+  gap: $spacing-sm;
+}
+
+.user {
+  cursor: pointer;
+  padding: $spacing-xs $spacing-sm;
+  border-radius: $radius-md;
+  transition: background $transition-fast;
+
+  &:hover {
+    background: var(--bg-secondary);
+  }
+}
+
+.username {
+  font-weight: 500;
+  color: var(--text-color);
+
+  @media (max-width: $breakpoint-sm) {
+    display: none;
+  }
+}
+
+.level {
+  font-size: 12px;
+  padding: 2px 8px;
+  background: var(--primary-color);
+  color: #fff;
+  border-radius: 10px;
+
+  @media (max-width: $breakpoint-md) {
+    display: none;
+  }
+}
+
+.mobileMenu {
+  display: block;
+
+  @include md {
+    display: none;
+  }
+}

@@ -1,0 +1,43 @@
+.button {
+  border-radius: 8px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+
+  &.primary {
+    background: var(--primary-color, #1890ff);
+    border-color: var(--primary-color, #1890ff);
+
+    &:hover {
+      background: var(--primary-hover, #40a9ff);
+      border-color: var(--primary-hover, #40a9ff);
+    }
+  }
+
+  &.secondary {
+    background: var(--secondary-color, #f0f0f0);
+    border-color: var(--secondary-color, #f0f0f0);
+    color: var(--text-color, #333);
+
+    &:hover {
+      background: var(--secondary-hover, #e0e0e0);
+    }
+  }
+
+  &.danger {
+    background: var(--danger-color, #ff4d4f);
+    border-color: var(--danger-color, #ff4d4f);
+
+    &:hover {
+      background: var(--danger-hover, #ff7875);
+    }
+  }
+
+  &.ghost {
+    background: transparent;
+    border-color: transparent;
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.04);
+    }
+  }
+}
