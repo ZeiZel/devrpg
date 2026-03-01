@@ -18,6 +18,10 @@ export const CACHE_KEYS = {
   ROADMAP_LIST: 'roadmaps:',
   ROADMAP_VERSION: 'roadmap_version:',
 
+  // User Roadmaps
+  USER_ROADMAP: 'user_roadmap:',
+  USER_ROADMAPS: 'user_roadmaps:',
+
   // Test
   TEST: 'test:',
   TEST_ATTEMPT: 'test_attempt:',
@@ -59,6 +63,10 @@ export const CACHE_TTL = {
   ROADMAP: 600, // 10 minutes
   ROADMAP_LIST: 300, // 5 minutes
   ROADMAP_VERSION: 3600, // 1 hour (versions don't change)
+
+  // User Roadmaps
+  USER_ROADMAP: 300, // 5 minutes
+  USER_ROADMAPS: 300, // 5 minutes
 
   // Test
   TEST: 600, // 10 minutes

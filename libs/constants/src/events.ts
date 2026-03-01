@@ -43,6 +43,7 @@ export const EVENTS = {
   ROADMAP_UPDATED: 'roadmap.updated',
   ROADMAP_PUBLISHED: 'roadmap.published',
   ROADMAP_DEPRECATED: 'roadmap.deprecated',
+  ROADMAP_VERSION_CREATED: 'roadmap.version_created',
 
   // Progress events
   NODE_STARTED: 'progress.node_started',

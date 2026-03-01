@@ -72,3 +72,18 @@ export interface AchievementUnlockedPayload {
   achievementCode: string;
   xpReward: number;
 }
+
+/**
+ * Roadmap events
+ */
+export interface RoadmapEventPayload {
+  roadmapId: string;
+  version: number;
+  timestamp: Date;
+  userId?: string;
+}
+
+export interface RoadmapVersionCreatedPayload extends RoadmapEventPayload {
+  previousVersion: number;
+  changelog?: string;
+}

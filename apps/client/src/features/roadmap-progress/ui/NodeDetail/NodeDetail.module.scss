@@ -1,0 +1,139 @@
+@use '../../../../shared/styles/variables' as *;
+@use '../../../../shared/styles/mixins' as *;
+
+.card {
+  border-radius: $radius-lg;
+  box-shadow: $shadow-md;
+}
+
+.deprecatedAlert {
+  margin-bottom: $spacing-lg;
+}
+
+.header {
+  @include flex-between;
+  margin-bottom: $spacing-md;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+}
+
+.title {
+  margin: 0 !important;
+  flex: 1;
+  min-width: 200px;
+}
+
+.statusTag {
+  font-size: 14px;
+  padding: $spacing-xs $spacing-sm;
+}
+
+.description {
+  margin-bottom: $spacing-md;
+  line-height: 1.6;
+  color: $text-secondary;
+}
+
+.completedDate {
+  display: block;
+  margin-bottom: $spacing-lg;
+  font-size: 13px;
+}
+
+.dependencies {
+  margin-bottom: $spacing-lg;
+  padding: $spacing-md;
+  background-color: $bg-secondary;
+  border-radius: $radius-md;
+}
+
+.sectionTitle {
+  margin: 0 0 $spacing-sm 0 !important;
+  font-size: 15px;
+
+  :global(.anticon) {
+    margin-right: $spacing-xs;
+  }
+}
+
+.dependenciesHint {
+  display: block;
+  margin-bottom: $spacing-sm;
+  font-size: 13px;
+}
+
+.dependencyList {
+  background: transparent;
+
+  :global(.ant-list-item) {
+    padding: $spacing-xs 0;
+    border-bottom: none;
+  }
+}
+
+.dependencyItem {
+  padding: $spacing-xs $spacing-sm;
+  background: $bg-primary;
+  border-radius: $radius-sm;
+  margin-bottom: $spacing-xs;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+  padding-top: $spacing-md;
+  border-top: 1px solid $secondary-color;
+}
+
+.actionButton {
+  min-width: 140px;
+}
+
+// Dark theme support
+:global([data-theme='dark']) {
+  .card {
+    background-color: $dark-bg-secondary;
+  }
+
+  .description {
+    color: $dark-text-secondary;
+  }
+
+  .dependencies {
+    background-color: $dark-bg-primary;
+  }
+
+  .dependencyItem {
+    background: $dark-bg-secondary;
+  }
+
+  .actions {
+    border-top-color: rgba(255, 255, 255, 0.1);
+  }
+}
+
+// Responsive adjustments
+@include xs {
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .title {
+    min-width: auto;
+    width: 100%;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+
+  .actionButton {
+    width: 100%;
+  }
+}

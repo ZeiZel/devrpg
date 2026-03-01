@@ -11,6 +11,7 @@ import {
   TransformInterceptor,
 } from '@devrpg/common';
 import { RoadmapsModule } from './modules/roadmaps/roadmaps.module';
+import { UserRoadmapsModule } from './modules/user-roadmaps/user-roadmaps.module';
 import { ProgressModule } from './modules/progress/progress.module';
 import { TestsModule } from './modules/tests/tests.module';
 import { PostsModule } from './modules/posts/posts.module';
@@ -62,6 +63,7 @@ import configuration from './config/configuration';
 
     // Feature modules
     RoadmapsModule,
+    UserRoadmapsModule,
     ProgressModule,
     TestsModule,
     PostsModule,
