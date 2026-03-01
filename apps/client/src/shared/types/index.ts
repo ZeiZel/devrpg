@@ -1,4 +1,6 @@
-export type Locale = 'en' | 'ru';
+// Locale is exported from ./config/i18n, re-export it here for convenience
+import type { Locale } from '../config/i18n';
+export type { Locale };
 
 export interface User {
   id: string;
@@ -55,6 +57,7 @@ export interface RoadmapNode {
   testId?: string;
   branchKey?: string;
   isDeprecated?: boolean;
+  deprecatedInVersion?: number;
   titleEn: string;
   titleRu: string;
   descriptionEn?: string;

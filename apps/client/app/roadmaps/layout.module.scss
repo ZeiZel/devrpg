@@ -1,0 +1,190 @@
+@use '../../src/shared/styles/variables' as *;
+@use '../../src/shared/styles/mixins' as *;
+
+.layout {
+  display: flex;
+  min-height: calc(100vh - 64px);
+  background: var(--bg-primary);
+}
+
+.sidebar {
+  width: 280px;
+  flex-shrink: 0;
+  background: var(--bg-secondary);
+  border-right: 1px solid $secondary-color;
+  padding: $spacing-md;
+  overflow-y: auto;
+  transition: transform $transition-normal, opacity $transition-normal;
+
+  @include custom-scrollbar;
+
+  @include xs {
+    position: fixed;
+    left: 0;
+    top: 64px;
+    bottom: 0;
+    z-index: $z-sticky;
+    transform: translateX(-100%);
+    opacity: 0;
+
+    &.sidebarVisible {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+}
+
+.sidebarHeader {
+  @include flex-between;
+  padding-bottom: $spacing-md;
+  border-bottom: 1px solid $secondary-color;
+  margin-bottom: $spacing-md;
+}
+
+.sidebarTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-color);
+  margin: 0;
+}
+
+.closeButton {
+  display: none;
+
+  @include xs {
+    display: block;
+  }
+}
+
+.roadmapList {
+  @include flex-column;
+  gap: $spacing-xs;
+}
+
+.roadmapItem {
+  padding: $spacing-sm $spacing-md;
+  border-radius: $radius-md;
+  cursor: pointer;
+  transition: all $transition-fast;
+  text-decoration: none;
+  color: var(--text-color);
+
+  @include focus-visible;
+
+  &:hover {
+    background: var(--bg-tertiary);
+  }
+
+  &.active {
+    background: rgba($primary-color, 0.1);
+    color: $primary-color;
+    font-weight: 500;
+  }
+}
+
+.roadmapItemTitle {
+  @include truncate;
+  display: block;
+  font-size: 14px;
+}
+
+.roadmapItemMeta {
+  display: flex;
+  gap: $spacing-sm;
+  margin-top: $spacing-xs;
+  font-size: 12px;
+  color: $text-muted;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: $spacing-lg;
+  overflow-y: auto;
+
+  @include custom-scrollbar;
+}
+
+.breadcrumb {
+  margin-bottom: $spacing-lg;
+}
+
+.mobileHeader {
+  display: none;
+  align-items: center;
+  gap: $spacing-md;
+  margin-bottom: $spacing-md;
+
+  @include xs {
+    display: flex;
+  }
+}
+
+.menuButton {
+  display: none;
+
+  @include xs {
+    display: block;
+  }
+}
+
+.overlay {
+  display: none;
+
+  @include xs {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: $z-sticky - 1;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity $transition-normal;
+
+    &.overlayVisible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+}
+
+// Loading state
+.loading {
+  @include flex-center;
+  padding: $spacing-xl;
+}
+
+// Dark theme
+:global([data-theme='dark']) {
+  .sidebar {
+    background: $dark-bg-secondary;
+    border-right-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .sidebarHeader {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .roadmapItem {
+    &:hover {
+      background: $dark-bg-primary;
+    }
+  }
+}
+
+// Responsive
+@include md {
+  .sidebar {
+    width: 300px;
+  }
+
+  .main {
+    padding: $spacing-xl;
+  }
+}
+
+@include lg {
+  .sidebar {
+    width: 320px;
+  }
+}

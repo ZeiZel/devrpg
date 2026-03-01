@@ -1,0 +1,216 @@
+@use '../../../../../src/shared/styles/variables' as *;
+@use '../../../../../src/shared/styles/mixins' as *;
+
+.page {
+  @include flex-column;
+  gap: $spacing-lg;
+  max-width: 900px;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-sm;
+  color: $primary-color;
+  text-decoration: none;
+  font-size: 14px;
+  padding: $spacing-xs 0;
+  transition: color $transition-fast;
+
+  @include focus-visible;
+
+  &:hover {
+    color: $primary-hover;
+  }
+}
+
+.header {
+  @include flex-between;
+  flex-wrap: wrap;
+  gap: $spacing-md;
+  padding-bottom: $spacing-lg;
+  border-bottom: 1px solid $secondary-color;
+}
+
+.titleGroup {
+  @include flex-column;
+  gap: $spacing-xs;
+}
+
+.title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-color);
+
+  @include md {
+    font-size: 28px;
+  }
+}
+
+.badges {
+  display: flex;
+  gap: $spacing-sm;
+  flex-wrap: wrap;
+}
+
+.content {
+  @include flex-column;
+  gap: $spacing-lg;
+}
+
+.section {
+  @include flex-column;
+  gap: $spacing-md;
+}
+
+.sectionTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-color);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.description {
+  color: $text-secondary;
+  line-height: 1.8;
+  font-size: 15px;
+}
+
+.resourcesList {
+  @include flex-column;
+  gap: $spacing-sm;
+}
+
+.resourceItem {
+  @include flex-center;
+  gap: $spacing-sm;
+  padding: $spacing-sm $spacing-md;
+  background: var(--bg-secondary);
+  border-radius: $radius-md;
+  text-decoration: none;
+  color: var(--text-color);
+  transition: all $transition-fast;
+
+  @include focus-visible;
+
+  &:hover {
+    background: var(--bg-tertiary);
+    color: $primary-color;
+  }
+}
+
+.resourceIcon {
+  color: $primary-color;
+}
+
+.resourceTitle {
+  flex: 1;
+}
+
+.resourceArrow {
+  color: $text-muted;
+}
+
+.actions {
+  display: flex;
+  gap: $spacing-md;
+  flex-wrap: wrap;
+  padding-top: $spacing-lg;
+  border-top: 1px solid $secondary-color;
+}
+
+.actionButton {
+  min-width: 160px;
+}
+
+.loading {
+  @include flex-center;
+  min-height: 400px;
+}
+
+.error {
+  @include flex-center;
+  min-height: 400px;
+}
+
+.nodeDetail {
+  // Wrapper for NodeDetail component
+}
+
+// Dependencies section
+.dependencies {
+  @include flex-column;
+  gap: $spacing-sm;
+}
+
+.dependencyItem {
+  @include flex-center;
+  gap: $spacing-sm;
+  padding: $spacing-sm $spacing-md;
+  background: var(--bg-secondary);
+  border-radius: $radius-md;
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  @include focus-visible;
+
+  &:hover {
+    background: var(--bg-tertiary);
+  }
+}
+
+.dependencyStatus {
+  font-size: 16px;
+}
+
+.dependencyCompleted {
+  color: $success-color;
+}
+
+.dependencyPending {
+  color: $text-muted;
+}
+
+.dependencyTitle {
+  flex: 1;
+  color: var(--text-color);
+}
+
+// Dark theme
+:global([data-theme='dark']) {
+  .header {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .actions {
+    border-top-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .resourceItem,
+  .dependencyItem {
+    background: $dark-bg-secondary;
+
+    &:hover {
+      background: $dark-bg-primary;
+    }
+  }
+
+  .description {
+    color: $dark-text-secondary;
+  }
+}
+
+// Responsive
+@include md {
+  .title {
+    font-size: 32px;
+  }
+
+  .description {
+    font-size: 16px;
+  }
+}

@@ -1,7 +1,9 @@
 'use client';
 
-import { createContext, useContext, useState, useCallback, ReactNode } from 'react';
-import { type Locale, defaultLocale, translations, t as translate } from '../config/i18n';
+import { createContext, useContext, useState, useCallback } from 'react';
+import type { ReactNode } from 'react';
+import { defaultLocale, t as translate } from '../config/i18n';
+import type { Locale } from '../config/i18n';
 
 interface LocaleContextValue {
   locale: Locale;

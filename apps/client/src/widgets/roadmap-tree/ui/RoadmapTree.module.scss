@@ -159,7 +159,7 @@
 
   @include focus-visible;
 
-  &:hover:not(.locked):not(.deprecated) {
+  &:hover:not(.locked):not(.nodeDeprecated) {
     background: var(--bg-secondary);
     border-color: var(--primary-color);
   }
@@ -169,13 +169,22 @@
     opacity: 0.6;
   }
 
-  &.deprecated {
-    opacity: 0.5;
+}
 
-    .nodeTitle {
-      text-decoration: line-through;
-      color: $text-muted;
-    }
+// Deprecated node styling
+.nodeDeprecated {
+  opacity: 0.6;
+  filter: grayscale(50%);
+  cursor: default;
+
+  .nodeTitle {
+    text-decoration: line-through;
+    color: $text-muted;
+  }
+
+  &:hover {
+    background: transparent;
+    border-color: transparent;
   }
 }
 
@@ -221,9 +230,15 @@
   @include truncate;
 }
 
-.deprecatedTag {
+.deprecatedBadge {
   margin-left: $spacing-sm;
   font-size: 10px;
+  padding: 2px 6px;
+  border-radius: $radius-sm;
+  background: rgba($warning-color, 0.15);
+  color: $warning-color;
+  border: none;
+  cursor: help;
 }
 
 .nodeBadges {

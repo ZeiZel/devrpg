@@ -1,12 +1,211 @@
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 24px;
+@use '../../src/shared/styles/variables' as *;
+@use '../../src/shared/styles/mixins' as *;
+
+.page {
+  @include flex-column;
+  gap: $spacing-lg;
+}
+
+.header {
+  @include flex-column;
+  gap: $spacing-md;
+
+  @include md {
+    @include flex-between;
+    flex-direction: row;
+  }
+}
+
+.title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-color);
+
+  @include md {
+    font-size: 28px;
+  }
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+  align-items: center;
+
+  @include xs {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.search {
+  min-width: 200px;
+  flex: 1;
+  max-width: 300px;
+
+  @include xs {
+    max-width: none;
+  }
+}
+
+.typeFilter {
+  @include xs {
+    width: 100%;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $spacing-md;
+
+  @include sm {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @include lg {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  @include xl {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.card {
+  height: 100%;
+  cursor: pointer;
+  transition: all $transition-fast;
+  border-radius: $radius-lg;
+  overflow: hidden;
+
+  @include focus-visible;
+
+  &:hover {
+    box-shadow: $shadow-lg;
+    transform: translateY(-2px);
+  }
+
+  :global(.ant-card-body) {
+    @include flex-column;
+    height: 100%;
+    padding: $spacing-md;
+  }
+}
+
+.cardHeader {
+  @include flex-between;
+  margin-bottom: $spacing-sm;
+}
+
+.cardTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-color);
+  margin: 0;
+  flex: 1;
+  @include truncate;
+}
+
+.cardType {
+  flex-shrink: 0;
+  margin-left: $spacing-sm;
+}
+
+.cardDescription {
+  color: $text-secondary;
+  font-size: 14px;
+  margin-bottom: $spacing-md;
+  flex: 1;
+  @include truncate-lines(2);
+}
+
+.cardStats {
+  display: flex;
+  gap: $spacing-lg;
+  margin-bottom: $spacing-md;
+}
+
+.cardStat {
+  @include flex-column;
+  gap: $spacing-xs;
+}
+
+.statLabel {
+  font-size: 12px;
+  color: $text-muted;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.statValue {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.cardProgress {
+  @include flex-column;
+  gap: $spacing-xs;
+}
+
+.progressHeader {
+  @include flex-between;
+  font-size: 12px;
+}
+
+.progressLabel {
+  color: $text-muted;
+}
+
+.progressPercent {
+  font-weight: 500;
+  color: var(--text-color);
+}
+
+.progressBar {
+  height: 6px;
+  background: var(--bg-secondary);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: $success-color;
+  border-radius: 3px;
+  transition: width $transition-normal;
+}
+
+.empty {
+  @include flex-center;
+  padding: $spacing-xxl;
+  grid-column: 1 / -1;
 }
 
 .loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 400px;
+  @include flex-center;
+  padding: $spacing-xxl;
+  grid-column: 1 / -1;
+}
+
+// Dark theme
+:global([data-theme='dark']) {
+  .card {
+    background: $dark-bg-secondary;
+    border-color: rgba(255, 255, 255, 0.1);
+
+    &:hover {
+      border-color: $primary-color;
+    }
+  }
+
+  .cardDescription {
+    color: $dark-text-secondary;
+  }
+
+  .progressBar {
+    background: $dark-bg-primary;
+  }
 }

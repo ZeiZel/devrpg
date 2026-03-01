@@ -1,0 +1,253 @@
+@use '../../../../shared/styles/variables' as *;
+@use '../../../../shared/styles/mixins' as *;
+
+.branchSelector {
+  @include flex-column;
+  gap: $spacing-lg;
+  padding: $spacing-md;
+  background: var(--bg-primary);
+  border-radius: $radius-lg;
+}
+
+.selectorHeader {
+  margin-bottom: $spacing-sm;
+}
+
+.selectorTitle {
+  margin: 0 !important;
+  color: var(--text-color);
+  font-weight: 600;
+}
+
+.branchList {
+  @include flex-column;
+  gap: $spacing-lg;
+}
+
+// Branch card styles
+.branchCard {
+  border-radius: $radius-lg;
+  box-shadow: $shadow-sm;
+  background: var(--bg-secondary);
+
+  :global(.ant-card-body) {
+    padding: $spacing-md;
+  }
+}
+
+.branchHeader {
+  @include flex-column;
+  gap: $spacing-xs;
+  margin-bottom: $spacing-md;
+}
+
+.branchTitle {
+  margin: 0 !important;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.branchDescription {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+// Options grid - responsive layout
+.optionsGrid {
+  display: grid;
+  grid-template-columns: repeat(1, 1fr);
+  gap: $spacing-md;
+
+  @include sm {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @include md {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  @include lg {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+// Option card styles
+.optionCard {
+  @include flex-column;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-sm;
+  padding: $spacing-lg $spacing-md;
+  background: var(--bg-primary);
+  border: 2px solid transparent;
+  border-radius: $radius-md;
+  cursor: pointer;
+  transition: all $transition-fast;
+  position: relative;
+  min-height: 120px;
+
+  @include focus-visible;
+
+  &:hover:not(.selected) {
+    border-color: var(--primary-color);
+    background: var(--bg-tertiary);
+    transform: translateY(-2px);
+    box-shadow: $shadow-md;
+  }
+
+  &.selected {
+    border-color: $primary-color;
+    background: rgba($primary-color, 0.08);
+    box-shadow: 0 0 0 3px rgba($primary-color, 0.15);
+
+    .optionIcon {
+      color: $primary-color;
+    }
+
+    .optionLabel {
+      color: $primary-color;
+      font-weight: 600;
+    }
+  }
+}
+
+.optionIcon {
+  font-size: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $text-secondary;
+  transition: color $transition-fast;
+}
+
+.emoji {
+  font-size: 36px;
+  line-height: 1;
+}
+
+.iconFallback {
+  display: none;
+}
+
+// Show icon fallback if emoji fails to render properly
+@supports not (font-family: "Apple Color Emoji") {
+  .emoji {
+    display: none;
+  }
+
+  .iconFallback {
+    display: block;
+  }
+}
+
+.optionLabel {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-color);
+  text-align: center;
+  transition: color $transition-fast;
+}
+
+// Selected badge
+.selectedBadge {
+  position: absolute;
+  top: $spacing-xs;
+  right: $spacing-xs;
+  padding: $spacing-xs $spacing-sm;
+  background: $primary-color;
+  border-radius: $radius-sm;
+}
+
+.selectedText {
+  font-size: 10px;
+  font-weight: 600;
+  color: white;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+// Dark theme support
+:global([data-theme='dark']) {
+  .branchSelector {
+    background: $dark-bg-primary;
+  }
+
+  .branchCard {
+    background: $dark-bg-secondary;
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .optionCard {
+    background: $dark-bg-primary;
+
+    &:hover:not(.selected) {
+      background: $dark-bg-secondary;
+    }
+
+    &.selected {
+      background: rgba($primary-color, 0.15);
+    }
+  }
+
+  .selectorTitle,
+  .branchTitle,
+  .optionLabel {
+    color: $dark-text-primary;
+  }
+
+  .optionIcon {
+    color: $dark-text-secondary;
+  }
+}
+
+// Responsive adjustments
+@include xs {
+  .branchSelector {
+    padding: $spacing-sm;
+  }
+
+  .branchCard {
+    :global(.ant-card-body) {
+      padding: $spacing-sm;
+    }
+  }
+
+  .optionCard {
+    padding: $spacing-md $spacing-sm;
+    min-height: 100px;
+  }
+
+  .emoji {
+    font-size: 28px;
+  }
+
+  .optionLabel {
+    font-size: 13px;
+  }
+}
+
+@include md {
+  .branchSelector {
+    padding: $spacing-lg;
+  }
+}
+
+@include lg {
+  .optionsGrid {
+    gap: $spacing-lg;
+  }
+
+  .optionCard {
+    padding: $spacing-xl $spacing-lg;
+    min-height: 140px;
+  }
+
+  .emoji {
+    font-size: 42px;
+  }
+
+  .optionLabel {
+    font-size: 16px;
+  }
+}

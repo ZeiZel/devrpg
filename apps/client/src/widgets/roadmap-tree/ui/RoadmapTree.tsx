@@ -30,6 +30,8 @@ interface RoadmapTreeProps {
   onNodeClick?: (node: RoadmapNode) => void;
   onBranchSelect?: (branchKey: string, option: string) => void;
   selectedBranches?: Record<string, string>;
+  /** Whether to show deprecated nodes. Defaults to true. */
+  showDeprecated?: boolean;
 }
 
 interface NodeWithStatus extends RoadmapNode {
@@ -43,6 +45,7 @@ export function RoadmapTree({
   onNodeClick,
   onBranchSelect,
   selectedBranches = {},
+  showDeprecated = true,
 }: RoadmapTreeProps) {
   const { locale } = useLocale();
   const [expandedGroups, setExpandedGroups] = useState<string[]>([]);
@@ -95,8 +98,11 @@ export function RoadmapTree({
   const groupedNodes = useMemo(() => {
     const result: Record<string, Record<string, NodeWithStatus[]>> = {};
 
-    // Filter nodes based on selected branches
+    // Filter nodes based on selected branches and deprecated visibility
     const filteredNodes = nodesWithStatus.filter((node) => {
+      // Filter out deprecated nodes if showDeprecated is false
+      if (!showDeprecated && node.isDeprecated) return false;
+
       if (!node.branchKey) return true;
       const selectedOption = selectedBranches[node.branchKey];
       if (!selectedOption) return true;
@@ -127,7 +133,7 @@ export function RoadmapTree({
     });
 
     return result;
-  }, [nodesWithStatus, selectedBranches, roadmap.schema.branches]);
+  }, [nodesWithStatus, selectedBranches, roadmap.schema.branches, showDeprecated]);
 
   // Sort groups and modules by order
   const sortedGroups = useMemo(() => {
@@ -210,17 +216,21 @@ export function RoadmapTree({
     const hasTest = !!node.testId;
     const hasBranch = !!node.branchKey;
 
+    const deprecatedTooltip = node.isDeprecated
+      ? `Removed in version ${node.deprecatedInVersion ?? 'N/A'}. Your progress is preserved.`
+      : '';
+
     return (
       <div
         key={node.id}
-        className={`${styles.node} ${node.isDeprecated ? styles.deprecated : ''} ${
+        className={`${styles.node} ${node.isDeprecated ? styles.nodeDeprecated : ''} ${
           node.isLocked ? styles.locked : ''
         } ${styles[`status-${node.status.toLowerCase().replace('_', '-')}`]}`}
-        onClick={() => !node.isLocked && handleNodeClick(node)}
+        onClick={() => !node.isLocked && !node.isDeprecated && handleNodeClick(node)}
         role="button"
-        tabIndex={node.isLocked ? -1 : 0}
+        tabIndex={node.isLocked || node.isDeprecated ? -1 : 0}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' && !node.isLocked) {
+          if (e.key === 'Enter' && !node.isLocked && !node.isDeprecated) {
             handleNodeClick(node);
           }
         }}
@@ -229,9 +239,11 @@ export function RoadmapTree({
         <span className={styles.nodeTitle}>
           {title}
           {node.isDeprecated && (
-            <Tag className={styles.deprecatedTag} color="default">
-              Deprecated
-            </Tag>
+            <Tooltip title={deprecatedTooltip}>
+              <Tag className={styles.deprecatedBadge} color="default">
+                Deprecated
+              </Tag>
+            </Tooltip>
           )}
         </span>
         <span className={styles.nodeBadges}>

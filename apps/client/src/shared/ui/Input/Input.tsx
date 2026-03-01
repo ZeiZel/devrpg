@@ -1,7 +1,8 @@
 'use client';
 
-import { Input as AntInput, InputProps as AntInputProps } from 'antd';
-import { PasswordProps } from 'antd/es/input';
+import { Input as AntInput } from 'antd';
+import type { InputProps as AntInputProps } from 'antd';
+import type { PasswordProps } from 'antd/es/input';
 import styles from './Input.module.scss';
 
 export interface InputProps extends AntInputProps {}

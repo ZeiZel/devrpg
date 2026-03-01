@@ -1,9 +1,10 @@
 'use client';
 
-import { Button as AntButton, ButtonProps as AntButtonProps } from 'antd';
+import { Button as AntButton } from 'antd';
+import type { ButtonProps as AntButtonProps } from 'antd';
 import styles from './Button.module.scss';
 
-export interface ButtonProps extends AntButtonProps {
+export interface ButtonProps extends Omit<AntButtonProps, 'variant'> {
   variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
 }
 

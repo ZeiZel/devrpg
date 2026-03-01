@@ -1,0 +1,215 @@
+@use '../../../src/shared/styles/variables' as *;
+@use '../../../src/shared/styles/mixins' as *;
+
+.page {
+  @include flex-column;
+  gap: $spacing-lg;
+}
+
+.header {
+  @include flex-column;
+  gap: $spacing-md;
+  padding-bottom: $spacing-lg;
+  border-bottom: 1px solid $secondary-color;
+}
+
+.headerTop {
+  @include flex-between;
+  flex-wrap: wrap;
+  gap: $spacing-md;
+}
+
+.titleGroup {
+  @include flex-column;
+  gap: $spacing-xs;
+}
+
+.title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-color);
+
+  @include md {
+    font-size: 32px;
+  }
+}
+
+.version {
+  font-size: 14px;
+  color: $text-muted;
+}
+
+.badges {
+  display: flex;
+  gap: $spacing-sm;
+  flex-wrap: wrap;
+}
+
+.description {
+  color: $text-secondary;
+  line-height: 1.6;
+  max-width: 800px;
+  margin: 0;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $spacing-md;
+
+  @include sm {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.stat {
+  @include flex-column;
+  gap: $spacing-xs;
+  padding: $spacing-md;
+  background: var(--bg-secondary);
+  border-radius: $radius-md;
+  text-align: center;
+}
+
+.statValue {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-color);
+}
+
+.statLabel {
+  font-size: 12px;
+  color: $text-muted;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.branchSection {
+  @include flex-column;
+  gap: $spacing-md;
+  padding: $spacing-md;
+  background: var(--bg-secondary);
+  border-radius: $radius-md;
+}
+
+.branchTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-color);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.branchOptions {
+  display: flex;
+  gap: $spacing-sm;
+  flex-wrap: wrap;
+}
+
+.treeSection {
+  @include flex-column;
+  gap: $spacing-md;
+}
+
+.treeSectionTitle {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-color);
+  margin: 0;
+}
+
+.loading {
+  @include flex-center;
+  min-height: 400px;
+}
+
+.error {
+  @include flex-center;
+  min-height: 400px;
+}
+
+// Progress bar styles
+.progressOverview {
+  @include flex-column;
+  gap: $spacing-sm;
+  padding: $spacing-md;
+  background: var(--bg-secondary);
+  border-radius: $radius-md;
+}
+
+.progressHeader {
+  @include flex-between;
+}
+
+.progressTitle {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-color);
+  margin: 0;
+}
+
+.progressPercent {
+  font-size: 18px;
+  font-weight: 700;
+  color: $success-color;
+}
+
+.progressBar {
+  height: 8px;
+  background: var(--bg-primary);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, $primary-color, $success-color);
+  border-radius: 4px;
+  transition: width $transition-normal;
+}
+
+.progressDetails {
+  display: flex;
+  gap: $spacing-lg;
+  font-size: 13px;
+  color: $text-muted;
+}
+
+// Dark theme
+:global([data-theme='dark']) {
+  .header {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .stat,
+  .branchSection,
+  .progressOverview {
+    background: $dark-bg-secondary;
+  }
+
+  .progressBar {
+    background: $dark-bg-primary;
+  }
+
+  .description {
+    color: $dark-text-secondary;
+  }
+}
+
+// Responsive
+@include md {
+  .header {
+    padding-bottom: $spacing-xl;
+  }
+
+  .stat {
+    padding: $spacing-lg;
+  }
+
+  .statValue {
+    font-size: 32px;
+  }
+}
