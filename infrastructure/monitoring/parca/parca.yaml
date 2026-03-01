@@ -1,0 +1,76 @@
+# Parca continuous profiling configuration for DevRPG
+
+# Object storage configuration (local filesystem for development)
+object_storage:
+  bucket:
+    type: FILESYSTEM
+    config:
+      directory: /var/lib/parca
+
+# Scrape configurations for profiling targets
+scrape_configs:
+  # NestJS Auth Service
+  - job_name: "auth-service"
+    scrape_interval: "15s"
+    scrape_timeout: "10s"
+    static_configs:
+      - targets: ["auth-service:3001"]
+        labels:
+          service: "auth-service"
+          env: "development"
+    profiling_config:
+      pprof_config:
+        process_cpu:
+          enabled: true
+          path: /debug/pprof/profile
+          delta: true
+        heap:
+          enabled: true
+          path: /debug/pprof/heap
+        goroutine:
+          enabled: true
+          path: /debug/pprof/goroutine
+        block:
+          enabled: true
+          path: /debug/pprof/block
+        mutex:
+          enabled: true
+          path: /debug/pprof/mutex
+
+  # NestJS API Service
+  - job_name: "api-service"
+    scrape_interval: "15s"
+    scrape_timeout: "10s"
+    static_configs:
+      - targets: ["api-service:3002"]
+        labels:
+          service: "api-service"
+          env: "development"
+    profiling_config:
+      pprof_config:
+        process_cpu:
+          enabled: true
+          path: /debug/pprof/profile
+          delta: true
+        heap:
+          enabled: true
+          path: /debug/pprof/heap
+
+  # NestJS Chat Service
+  - job_name: "chat-service"
+    scrape_interval: "15s"
+    scrape_timeout: "10s"
+    static_configs:
+      - targets: ["chat-service:3003"]
+        labels:
+          service: "chat-service"
+          env: "development"
+    profiling_config:
+      pprof_config:
+        process_cpu:
+          enabled: true
+          path: /debug/pprof/profile
+          delta: true
+        heap:
+          enabled: true
+          path: /debug/pprof/heap

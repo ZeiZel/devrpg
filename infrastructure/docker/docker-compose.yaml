@@ -1,0 +1,420 @@
+version: "3.9"
+
+services:
+  # ============================================
+  # DATABASES
+  # ============================================
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: devrpg-postgres
+    restart: unless-stopped
+    profiles: ["all", "backend", "services", "db"]
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-devrpg}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-devrpg_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-devrpg}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-scripts/postgres:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-devrpg}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - devrpg-network
+
+  # ============================================
+  # CACHING (ValKey - Redis alternative)
+  # ============================================
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    container_name: devrpg-valkey
+    restart: unless-stopped
+    profiles: ["all", "backend", "services", "cache"]
+    ports:
+      - "${VALKEY_PORT:-6379}:6379"
+    volumes:
+      - valkey_data:/data
+    command: valkey-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - devrpg-network
+
+  # ============================================
+  # MESSAGE BROKER
+  # ============================================
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    container_name: devrpg-rabbitmq
+    restart: unless-stopped
+    profiles: ["all", "backend", "services", "mq"]
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-devrpg}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-devrpg_secret}
+      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_VHOST:-devrpg}
+    ports:
+      - "${RABBITMQ_PORT:-5672}:5672"
+      - "${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    networks:
+      - devrpg-network
+
+  # ============================================
+  # SEARCH ENGINE
+  # ============================================
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.0
+    container_name: devrpg-elasticsearch
+    restart: unless-stopped
+    profiles: ["all", "backend", "services", "elk", "search"]
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - xpack.security.enrollment.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+      - cluster.name=devrpg-cluster
+      - bootstrap.memory_lock=true
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    ports:
+      - "${ELASTICSEARCH_PORT:-9200}:9200"
+      - "${ELASTICSEARCH_TRANSPORT_PORT:-9300}:9300"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:9200/_cluster/health | grep -vq '\"status\":\"red\"'"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    networks:
+      - devrpg-network
+
+  # ============================================
+  # ELK STACK - LOGGING
+  # ============================================
+
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.17.0
+    container_name: devrpg-logstash
+    restart: unless-stopped
+    profiles: ["all", "elk", "monitoring"]
+    environment:
+      - "LS_JAVA_OPTS=-Xms256m -Xmx256m"
+    ports:
+      - "${LOGSTASH_BEATS_PORT:-5044}:5044"
+      - "${LOGSTASH_TCP_PORT:-5000}:5000/tcp"
+      - "${LOGSTASH_UDP_PORT:-5000}:5000/udp"
+      - "${LOGSTASH_API_PORT:-9600}:9600"
+    volumes:
+      - ../elk/logstash/pipeline:/usr/share/logstash/pipeline:ro
+      - ../elk/logstash/config/logstash.yml:/usr/share/logstash/config/logstash.yml:ro
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    networks:
+      - devrpg-network
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.17.0
+    container_name: devrpg-kibana
+    restart: unless-stopped
+    profiles: ["all", "elk", "monitoring"]
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+      - SERVER_NAME=devrpg-kibana
+    ports:
+      - "${KIBANA_PORT:-5601}:5601"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:5601/api/status | grep -q 'available'"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    networks:
+      - devrpg-network
+
+  # ============================================
+  # MONITORING - PROMETHEUS & GRAFANA
+  # ============================================
+
+  prometheus:
+    image: prom/prometheus:v3.2.0
+    container_name: devrpg-prometheus
+    restart: unless-stopped
+    profiles: ["all", "monitoring"]
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
+      - '--web.console.templates=/usr/share/prometheus/consoles'
+      - '--web.enable-lifecycle'
+      - '--storage.tsdb.retention.time=15d'
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ../monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ../monitoring/prometheus/rules:/etc/prometheus/rules:ro
+      - prometheus_data:/prometheus
+    depends_on:
+      - cadvisor
+    networks:
+      - devrpg-network
+
+  grafana:
+    image: grafana/grafana:11.5.2
+    container_name: devrpg-grafana
+    restart: unless-stopped
+    profiles: ["all", "monitoring"]
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_SERVER_ROOT_URL=${GRAFANA_ROOT_URL:-http://localhost:3030}
+    ports:
+      - "${GRAFANA_PORT:-3030}:3000"
+    volumes:
+      - ../monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ../monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    networks:
+      - devrpg-network
+
+  # Container metrics collector
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.51.0
+    container_name: devrpg-cadvisor
+    restart: unless-stopped
+    profiles: ["all", "monitoring"]
+    privileged: true
+    ports:
+      - "${CADVISOR_PORT:-8080}:8080"
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    networks:
+      - devrpg-network
+
+  # Node metrics exporter
+  node-exporter:
+    image: prom/node-exporter:v1.9.0
+    container_name: devrpg-node-exporter
+    restart: unless-stopped
+    profiles: ["all", "monitoring"]
+    command:
+      - '--path.rootfs=/host'
+      - '--path.procfs=/host/proc'
+      - '--path.sysfs=/host/sys'
+      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
+    ports:
+      - "${NODE_EXPORTER_PORT:-9100}:9100"
+    volumes:
+      - /:/host:ro,rslave
+    networks:
+      - devrpg-network
+
+  # ============================================
+  # CONTINUOUS PROFILING - PARCA
+  # ============================================
+
+  parca:
+    image: ghcr.io/parca-dev/parca:v0.24.0
+    container_name: devrpg-parca
+    restart: unless-stopped
+    profiles: ["all", "monitoring", "profiling"]
+    command:
+      - /parca
+      - --config-path=/etc/parca/parca.yaml
+      - --log-level=info
+    ports:
+      - "${PARCA_PORT:-7070}:7070"
+    volumes:
+      - ../monitoring/parca/parca.yaml:/etc/parca/parca.yaml:ro
+      - parca_data:/var/lib/parca
+    networks:
+      - devrpg-network
+
+  parca-agent:
+    image: ghcr.io/parca-dev/parca-agent:v0.36.0
+    container_name: devrpg-parca-agent
+    restart: unless-stopped
+    profiles: ["all", "monitoring", "profiling"]
+    privileged: true
+    command:
+      - /bin/parca-agent
+      - --node=devrpg-local
+      - --remote-store-address=parca:7070
+      - --remote-store-insecure
+      - --log-level=info
+    volumes:
+      - /sys/kernel/debug:/sys/kernel/debug:ro
+      - /sys/fs/cgroup:/sys/fs/cgroup:ro
+      - /sys/fs/bpf:/sys/fs/bpf
+      - /run:/run
+    depends_on:
+      - parca
+    networks:
+      - devrpg-network
+
+  # ============================================
+  # APPLICATION SERVICES
+  # ============================================
+
+  auth-service:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.nestjs
+      args:
+        APP_NAME: auth-service
+    container_name: devrpg-auth-service
+    restart: unless-stopped
+    profiles: ["all", "backend", "apps"]
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-devrpg}:${POSTGRES_PASSWORD:-devrpg_secret}@postgres:5432/${POSTGRES_DB:-devrpg}
+      - VALKEY_URL=redis://valkey:6379
+      - RABBITMQ_URL=amqp://${RABBITMQ_USER:-devrpg}:${RABBITMQ_PASSWORD:-devrpg_secret}@rabbitmq:5672/${RABBITMQ_VHOST:-devrpg}
+      - JWT_SECRET=${JWT_SECRET:-super_secret_jwt_key_change_in_production}
+      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-1h}
+      - JWT_REFRESH_EXPIRES_IN=${JWT_REFRESH_EXPIRES_IN:-7d}
+      - PORT=3001
+    ports:
+      - "${AUTH_SERVICE_PORT:-3001}:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - devrpg-network
+
+  api-service:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.nestjs
+      args:
+        APP_NAME: api-service
+    container_name: devrpg-api-service
+    restart: unless-stopped
+    profiles: ["all", "backend", "apps"]
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-devrpg}:${POSTGRES_PASSWORD:-devrpg_secret}@postgres:5432/${POSTGRES_DB:-devrpg}
+      - VALKEY_URL=redis://valkey:6379
+      - RABBITMQ_URL=amqp://${RABBITMQ_USER:-devrpg}:${RABBITMQ_PASSWORD:-devrpg_secret}@rabbitmq:5672/${RABBITMQ_VHOST:-devrpg}
+      - ELASTICSEARCH_URL=http://elasticsearch:9200
+      - AUTH_SERVICE_URL=http://auth-service:3001
+      - PORT=3002
+    ports:
+      - "${API_SERVICE_PORT:-3002}:3002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+    networks:
+      - devrpg-network
+
+  chat-service:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.nestjs
+      args:
+        APP_NAME: chat-service
+    container_name: devrpg-chat-service
+    restart: unless-stopped
+    profiles: ["all", "backend", "apps"]
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-devrpg}:${POSTGRES_PASSWORD:-devrpg_secret}@postgres:5432/${POSTGRES_DB:-devrpg}
+      - VALKEY_URL=redis://valkey:6379
+      - RABBITMQ_URL=amqp://${RABBITMQ_USER:-devrpg}:${RABBITMQ_PASSWORD:-devrpg_secret}@rabbitmq:5672/${RABBITMQ_VHOST:-devrpg}
+      - AUTH_SERVICE_URL=http://auth-service:3001
+      - PORT=3003
+    ports:
+      - "${CHAT_SERVICE_PORT:-3003}:3003"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+    networks:
+      - devrpg-network
+
+  client:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.nextjs
+    container_name: devrpg-client
+    restart: unless-stopped
+    profiles: ["all", "frontend", "apps"]
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - NEXT_PUBLIC_AUTH_SERVICE_URL=${NEXT_PUBLIC_AUTH_SERVICE_URL:-http://localhost:3001}
+      - NEXT_PUBLIC_API_SERVICE_URL=${NEXT_PUBLIC_API_SERVICE_URL:-http://localhost:3002}
+      - NEXT_PUBLIC_CHAT_SERVICE_URL=${NEXT_PUBLIC_CHAT_SERVICE_URL:-http://localhost:3003}
+    ports:
+      - "${CLIENT_PORT:-3000}:3000"
+    depends_on:
+      - auth-service
+      - api-service
+    networks:
+      - devrpg-network
+
+networks:
+  devrpg-network:
+    driver: bridge
+    name: devrpg-network
+
+volumes:
+  postgres_data:
+    name: devrpg-postgres-data
+  valkey_data:
+    name: devrpg-valkey-data
+  rabbitmq_data:
+    name: devrpg-rabbitmq-data
+  elasticsearch_data:
+    name: devrpg-elasticsearch-data
+  prometheus_data:
+    name: devrpg-prometheus-data
+  grafana_data:
+    name: devrpg-grafana-data
+  parca_data:
+    name: devrpg-parca-data

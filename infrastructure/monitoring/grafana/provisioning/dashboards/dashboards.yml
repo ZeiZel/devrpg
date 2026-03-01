@@ -1,0 +1,15 @@
+# Grafana dashboard provisioning for DevRPG
+
+apiVersion: 1
+
+providers:
+  - name: 'DevRPG Dashboards'
+    orgId: 1
+    folder: 'DevRPG'
+    folderUid: 'devrpg'
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards

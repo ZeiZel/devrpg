@@ -1,0 +1,52 @@
+# Grafana datasources configuration for DevRPG
+
+apiVersion: 1
+
+datasources:
+  # Prometheus - primary metrics source
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      timeInterval: "15s"
+      httpMethod: POST
+
+  # Elasticsearch - logs
+  - name: Elasticsearch
+    type: elasticsearch
+    access: proxy
+    url: http://elasticsearch:9200
+    database: "devrpg-logs-*"
+    editable: false
+    jsonData:
+      esVersion: "8.0.0"
+      timeField: "@timestamp"
+      logMessageField: "msg"
+      logLevelField: "log_level"
+      maxConcurrentShardRequests: 5
+      interval: Daily
+
+  # Parca - continuous profiling
+  - name: Parca
+    type: parca
+    access: proxy
+    url: http://parca:7070
+    editable: false
+
+  # PostgreSQL - direct database queries
+  - name: PostgreSQL
+    type: postgres
+    url: postgres:5432
+    database: devrpg
+    user: devrpg
+    editable: false
+    secureJsonData:
+      password: ${POSTGRES_PASSWORD}
+    jsonData:
+      sslmode: disable
+      maxOpenConns: 10
+      maxIdleConns: 10
+      connMaxLifetime: 14400

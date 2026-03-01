@@ -1,0 +1,54 @@
+{
+  "name": "prisma",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/prisma/src",
+  "projectType": "library",
+  "tags": ["scope:shared", "type:database"],
+  "targets": {
+    "generate": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "bunx prisma generate --schema=libs/prisma/schema/schema.prisma"
+      }
+    },
+    "migrate-dev": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "bunx prisma migrate dev --schema=libs/prisma/schema/schema.prisma"
+      }
+    },
+    "migrate-deploy": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "bunx prisma migrate deploy --schema=libs/prisma/schema/schema.prisma"
+      }
+    },
+    "migrate-reset": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "bunx prisma migrate reset --schema=libs/prisma/schema/schema.prisma --force"
+      }
+    },
+    "db-push": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "bunx prisma db push --schema=libs/prisma/schema/schema.prisma"
+      }
+    },
+    "db-seed": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "bun run libs/prisma/src/seed.ts"
+      }
+    },
+    "studio": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "bunx prisma studio --schema=libs/prisma/schema/schema.prisma"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}

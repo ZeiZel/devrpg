@@ -1,0 +1,12 @@
+# Logstash configuration for DevRPG
+
+http.host: "0.0.0.0"
+xpack.monitoring.elasticsearch.hosts: ["http://elasticsearch:9200"]
+
+# Pipeline settings
+pipeline.batch.size: 125
+pipeline.batch.delay: 50
+
+# Logging
+log.level: info
+path.logs: /usr/share/logstash/logs

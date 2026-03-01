@@ -1,0 +1,479 @@
+// DevRPG Prisma Schema
+// PostgreSQL database schema for the gamified learning platform
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../../../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// ENUMS
+// ============================================
+
+enum UserRole {
+  admin
+  manager
+  user
+}
+
+enum Locale {
+  en
+  ru
+}
+
+enum RoadmapType {
+  frontend
+  backend
+  fullstack
+  devops
+  mobile
+  data
+  security
+  custom
+}
+
+enum NodeProgressStatus {
+  not_started
+  in_progress
+  completed
+  skipped
+}
+
+enum PostStatus {
+  draft
+  published
+  archived
+}
+
+enum ChatRoomType {
+  direct
+  group
+  support
+}
+
+enum MessageType {
+  text
+  image
+  file
+  system
+}
+
+// ============================================
+// USER & AUTH
+// ============================================
+
+model User {
+  id              String    @id @default(uuid()) @db.Uuid
+  email           String    @unique
+  username        String    @unique
+  passwordHash    String    @map("password_hash")
+  role            UserRole  @default(user)
+  locale          Locale    @default(en)
+  xp              Int       @default(0)
+  level           Int       @default(1)
+  avatarUrl       String?   @map("avatar_url")
+  bio             String?   @db.Text
+  isEmailVerified Boolean   @default(false) @map("is_email_verified")
+  isActive        Boolean   @default(true) @map("is_active")
+  lastLoginAt     DateTime? @map("last_login_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  // Relations
+  refreshTokens     RefreshToken[]
+  userProgress      UserProgress[]
+  userRoadmaps      UserRoadmap[]
+  testAttempts      TestAttempt[]
+  posts             Post[]
+  comments          Comment[]
+  postLikes         PostLike[]
+  commentLikes      CommentLike[]
+  chatMessages      ChatMessage[]
+  chatRoomMembers   ChatRoomMember[]
+  achievements      UserAchievement[]
+  xpTransactions    XpTransaction[]
+  loginStreak       LoginStreak?
+  createdChatRooms  ChatRoom[]        @relation("RoomCreator")
+
+  @@index([email])
+  @@index([username])
+  @@index([xp(sort: Desc)])
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  token     String   @unique
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  revokedAt DateTime? @map("revoked_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([token])
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model LoginStreak {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @unique @map("user_id") @db.Uuid
+  currentStreak Int     @default(0) @map("current_streak")
+  longestStreak Int     @default(0) @map("longest_streak")
+  lastLoginDate DateTime @map("last_login_date") @db.Date
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("login_streaks")
+}
+
+// ============================================
+// ROADMAPS
+// ============================================
+
+model Roadmap {
+  id           String      @id @default(uuid()) @db.Uuid
+  type         RoadmapType
+  version      Int         @default(1)
+  schema       Json        // RoadmapSchema JSON
+  isPublished  Boolean     @default(false) @map("is_published")
+  isDeprecated Boolean     @default(false) @map("is_deprecated")
+  createdAt    DateTime    @default(now()) @map("created_at")
+  updatedAt    DateTime    @updatedAt @map("updated_at")
+
+  // Relations
+  versions     RoadmapVersion[]
+  userProgress UserProgress[]
+  userRoadmaps UserRoadmap[]    @relation("BaseRoadmap")
+  tests        Test[]
+  posts        Post[]
+
+  @@unique([type, version])
+  @@index([type])
+  @@index([isPublished])
+  @@map("roadmaps")
+}
+
+model RoadmapVersion {
+  id        String   @id @default(uuid()) @db.Uuid
+  roadmapId String   @map("roadmap_id") @db.Uuid
+  version   Int
+  schema    Json     // Snapshot of RoadmapSchema at this version
+  changelog String?  @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+
+  roadmap      Roadmap        @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  userProgress UserProgress[]
+
+  @@unique([roadmapId, version])
+  @@index([roadmapId])
+  @@map("roadmap_versions")
+}
+
+model UserRoadmap {
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  baseRoadmapId String?  @map("base_roadmap_id") @db.Uuid
+  title         String
+  description   String?  @db.Text
+  schema        Json     // Custom RoadmapSchema
+  isPublic      Boolean  @default(false) @map("is_public")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  baseRoadmap Roadmap? @relation("BaseRoadmap", fields: [baseRoadmapId], references: [id])
+
+  @@index([userId])
+  @@index([isPublic])
+  @@map("user_roadmaps")
+}
+
+// ============================================
+// PROGRESS TRACKING
+// ============================================
+
+model UserProgress {
+  id               String             @id @default(uuid()) @db.Uuid
+  userId           String             @map("user_id") @db.Uuid
+  roadmapId        String             @map("roadmap_id") @db.Uuid
+  roadmapVersionId String             @map("roadmap_version_id") @db.Uuid
+  nodeId           String             @map("node_id")
+  status           NodeProgressStatus @default(not_started)
+  notes            String?            @db.Text
+  completedAt      DateTime?          @map("completed_at")
+  createdAt        DateTime           @default(now()) @map("created_at")
+  updatedAt        DateTime           @updatedAt @map("updated_at")
+
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roadmap        Roadmap        @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  roadmapVersion RoadmapVersion @relation(fields: [roadmapVersionId], references: [id])
+
+  @@unique([userId, roadmapId, nodeId])
+  @@index([userId, roadmapId])
+  @@index([status])
+  @@map("user_progress")
+}
+
+model UserBranchSelection {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  roadmapId String   @map("roadmap_id") @db.Uuid
+  branchKey String   @map("branch_key")
+  selection String   // Selected option (e.g., "react", "vue", "angular")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([userId, roadmapId, branchKey])
+  @@index([userId, roadmapId])
+  @@map("user_branch_selections")
+}
+
+// ============================================
+// TESTS
+// ============================================
+
+model Test {
+  id           String   @id @default(uuid()) @db.Uuid
+  roadmapId    String   @map("roadmap_id") @db.Uuid
+  nodeId       String   @map("node_id")
+  questions    Json     // Array of Question objects
+  passingScore Int      @map("passing_score")
+  timeLimit    Int?     @map("time_limit") // seconds
+  maxAttempts  Int?     @map("max_attempts")
+  xpReward     Int      @default(25) @map("xp_reward")
+  locale       Json     // Localized title/description
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  roadmap  Roadmap       @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  attempts TestAttempt[]
+
+  @@unique([roadmapId, nodeId])
+  @@index([roadmapId])
+  @@map("tests")
+}
+
+model TestAttempt {
+  id        String   @id @default(uuid()) @db.Uuid
+  testId    String   @map("test_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  answers   Json     // Array of user answers
+  score     Int
+  isPassed  Boolean  @map("is_passed")
+  xpEarned  Int      @default(0) @map("xp_earned")
+  timeSpent Int      @map("time_spent") // seconds
+  createdAt DateTime @default(now()) @map("created_at")
+
+  test Test @relation(fields: [testId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([testId])
+  @@index([userId])
+  @@index([isPassed])
+  @@map("test_attempts")
+}
+
+// ============================================
+// POSTS & COMMENTS
+// ============================================
+
+model Post {
+  id            String     @id @default(uuid()) @db.Uuid
+  authorId      String     @map("author_id") @db.Uuid
+  locale        Locale
+  title         String
+  slug          String     @unique
+  content       String     @db.Text
+  excerpt       String?    @db.Text
+  coverImageUrl String?    @map("cover_image_url")
+  status        PostStatus @default(draft)
+  tags          String[]
+  viewCount     Int        @default(0) @map("view_count")
+  likeCount     Int        @default(0) @map("like_count")
+  commentCount  Int        @default(0) @map("comment_count")
+  roadmapId     String?    @map("roadmap_id") @db.Uuid
+  nodeId        String?    @map("node_id")
+  publishedAt   DateTime?  @map("published_at")
+  createdAt     DateTime   @default(now()) @map("created_at")
+  updatedAt     DateTime   @updatedAt @map("updated_at")
+
+  author   User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  roadmap  Roadmap?   @relation(fields: [roadmapId], references: [id])
+  comments Comment[]
+  likes    PostLike[]
+
+  @@index([authorId])
+  @@index([locale])
+  @@index([status])
+  @@index([tags])
+  @@index([createdAt(sort: Desc)])
+  @@map("posts")
+}
+
+model Comment {
+  id        String   @id @default(uuid()) @db.Uuid
+  postId    String   @map("post_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  parentId  String?  @map("parent_id") @db.Uuid
+  content   String   @db.Text
+  likeCount Int      @default(0) @map("like_count")
+  isEdited  Boolean  @default(false) @map("is_edited")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  post    Post          @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parent  Comment?      @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies Comment[]     @relation("CommentReplies")
+  likes   CommentLike[]
+
+  @@index([postId])
+  @@index([userId])
+  @@index([parentId])
+  @@map("comments")
+}
+
+model PostLike {
+  id        String   @id @default(uuid()) @db.Uuid
+  postId    String   @map("post_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+  @@map("post_likes")
+}
+
+model CommentLike {
+  id        String   @id @default(uuid()) @db.Uuid
+  commentId String   @map("comment_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  comment Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([commentId, userId])
+  @@map("comment_likes")
+}
+
+// ============================================
+// CHAT
+// ============================================
+
+model ChatRoom {
+  id            String       @id @default(uuid()) @db.Uuid
+  type          ChatRoomType
+  name          String?
+  description   String?      @db.Text
+  avatarUrl     String?      @map("avatar_url")
+  creatorId     String?      @map("creator_id") @db.Uuid
+  lastMessageAt DateTime?    @map("last_message_at")
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+
+  creator  User?            @relation("RoomCreator", fields: [creatorId], references: [id])
+  members  ChatRoomMember[]
+  messages ChatMessage[]
+
+  @@index([type])
+  @@index([lastMessageAt(sort: Desc)])
+  @@map("chat_rooms")
+}
+
+model ChatRoomMember {
+  id           String    @id @default(uuid()) @db.Uuid
+  roomId       String    @map("room_id") @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  lastReadAt   DateTime? @map("last_read_at")
+  isMuted      Boolean   @default(false) @map("is_muted")
+  joinedAt     DateTime  @default(now()) @map("joined_at")
+
+  room ChatRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, userId])
+  @@index([userId])
+  @@map("chat_room_members")
+}
+
+model ChatMessage {
+  id             String      @id @default(uuid()) @db.Uuid
+  roomId         String      @map("room_id") @db.Uuid
+  senderId       String      @map("sender_id") @db.Uuid
+  type           MessageType @default(text)
+  content        String      @db.Text
+  attachmentUrl  String?     @map("attachment_url")
+  attachmentName String?     @map("attachment_name")
+  attachmentSize Int?        @map("attachment_size")
+  replyToId      String?     @map("reply_to_id") @db.Uuid
+  isEdited       Boolean     @default(false) @map("is_edited")
+  isDeleted      Boolean     @default(false) @map("is_deleted")
+  createdAt      DateTime    @default(now()) @map("created_at")
+  updatedAt      DateTime    @updatedAt @map("updated_at")
+
+  room    ChatRoom     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  sender  User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  replyTo ChatMessage? @relation("MessageReplies", fields: [replyToId], references: [id])
+  replies ChatMessage[] @relation("MessageReplies")
+
+  @@index([roomId])
+  @@index([senderId])
+  @@index([createdAt(sort: Desc)])
+  @@map("chat_messages")
+}
+
+// ============================================
+// GAMIFICATION
+// ============================================
+
+model Achievement {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique
+  xpReward    Int      @default(0) @map("xp_reward")
+  locale      Json     // Localized name, description, iconUrl
+  isSecret    Boolean  @default(false) @map("is_secret")
+  criteria    Json     // Conditions for unlocking
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  userAchievements UserAchievement[]
+
+  @@map("achievements")
+}
+
+model UserAchievement {
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  achievementId String   @map("achievement_id") @db.Uuid
+  unlockedAt    DateTime @default(now()) @map("unlocked_at")
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, achievementId])
+  @@index([userId])
+  @@map("user_achievements")
+}
+
+model XpTransaction {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  amount    Int
+  reason    String
+  metadata  Json?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt(sort: Desc)])
+  @@map("xp_transactions")
+}

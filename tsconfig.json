@@ -1,0 +1,47 @@
+{
+  "compilerOptions": {
+    // Environment setup & latest features
+    "lib": ["ESNext"],
+    "target": "ESNext",
+    "module": "Preserve",
+    "moduleDetection": "force",
+    "jsx": "react-jsx",
+    "allowJs": true,
+
+    // Bundler mode
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "noEmit": true,
+
+    // Best practices
+    "strict": true,
+    "skipLibCheck": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+
+    // Some stricter flags (disabled by default)
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "noPropertyAccessFromIndexSignature": false,
+
+    // Decorators for NestJS
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+
+    // Base URL and paths
+    "baseUrl": ".",
+    "paths": {
+      "@devrpg/contracts": ["libs/contracts/src/index.ts"],
+      "@devrpg/constants": ["libs/constants/src/index.ts"],
+      "@devrpg/types": ["libs/types/src/index.ts"],
+      "@devrpg/prisma": ["libs/prisma/src/index.ts"],
+      "@devrpg/database": ["libs/database/src/index.ts"],
+      "@devrpg/messaging": ["libs/messaging/src/index.ts"],
+      "@devrpg/cache": ["libs/cache/src/index.ts"],
+      "@devrpg/search": ["libs/search/src/index.ts"],
+      "@devrpg/common": ["libs/common/src/index.ts"]
+    }
+  }
+}
