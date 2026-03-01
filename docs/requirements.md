@@ -64,13 +64,177 @@ DevRPG is a gamified platform for learning technology roadmaps based on roadmap.
 - **FR-6.6**: Typing indicators are shown
 - **FR-6.7**: Online status is visible
 
-### FR-7: Gamification
+### FR-7: Gamification - Core Systems
 
-- **FR-7.1**: Users earn XP for various activities
-- **FR-7.2**: Users level up based on XP thresholds
-- **FR-7.3**: Achievements are unlocked for milestones
-- **FR-7.4**: Daily login streaks earn bonus XP
-- **FR-7.5**: Leaderboard shows top users by XP
+#### FR-7.1: Experience & Leveling System
+
+- **FR-7.1.1**: Users earn XP for various activities (completing nodes, passing tests, daily login, achievements)
+- **FR-7.1.2**: Global level system with exponential XP curve (Level 1: 100 XP, Level 2: 250 XP, ..., Level 100: 1,000,000 XP)
+- **FR-7.1.3**: Separate skill levels per branch (Frontend, Backend, Management, Operations)
+- **FR-7.1.4**: Branch XP is earned from roadmaps/tests within that branch
+- **FR-7.1.5**: Module completion grants bonus XP multiplier (1.5x for full module)
+- **FR-7.1.6**: Level-up triggers celebration animation and rewards
+- **FR-7.1.7**: Progress bar always visible at bottom of screen (global XP + current branch XP)
+
+#### FR-7.2: Achievement System
+
+- **FR-7.2.1**: Achievements are categorized: Progress, Tests, Social, Collection, Combat, Special
+- **FR-7.2.2**: Achievement tiers: Bronze, Silver, Gold, Platinum, Diamond
+- **FR-7.2.3**: Achievements grant XP, currency (Gold), and exclusive items
+
+**Progress Achievements:**
+- First Steps: Complete your first node
+- Branch Pioneer: Complete your first branch (React/Vue/Angular)
+- Module Master: Complete an entire module
+- Path Completion: Complete a full roadmap path
+- 50 Modules Club: Complete 50 modules
+- Century: Complete 100 nodes
+- Perfectionist: Complete all nodes in a roadmap
+
+**Test Achievements:**
+- First Blood: Pass your first test
+- Five for Five: Pass 5 tests
+- Test Veteran: Pass 10 tests
+- Branch Scholar: Pass all tests in one branch
+- Perfect Score: Get 100% on any test
+- Speed Runner: Complete a test in under 50% of time limit
+- Flawless Victory: Pass 10 tests in a row without failing
+
+**Social Achievements:**
+- First Friend: Add your first friend
+- Social Butterfly: Have 10 friends
+- Mentor: Help someone complete their first node (via chat)
+- Community Star: Get 100 likes on posts/comments
+- Trader: Complete your first marketplace transaction
+
+**Collection Achievements:**
+- Collector: Own 10 unique items
+- Rare Hunter: Own a rare item
+- Epic Collector: Own 5 epic items
+- Legendary: Own a legendary item
+- Fashionista: Own 20 cosmetic items
+
+**Combat Achievements:**
+- Monster Slayer: Defeat 100 monsters
+- Boss Hunter: Defeat your first boss
+- Elite Killer: Defeat 10 elite monsters
+- Raid Champion: Complete a raid battle
+- Combo Master: Achieve a 10x combo streak
+
+#### FR-7.3: Character System
+
+- **FR-7.3.1**: Character creation during registration (choose class: Developer, Designer, DevOps, Manager)
+- **FR-7.3.2**: Base appearance customization: body type, hair, face, skin tone
+- **FR-7.3.3**: Starter equipment based on class choice
+- **FR-7.3.4**: Character stats: Intelligence, Focus, Creativity, Endurance (affect combat bonuses)
+- **FR-7.3.5**: Character window shows: avatar, stats, equipped items, level, XP
+- **FR-7.3.6**: Cosmetic slots: Head, Body, Legs, Weapon, Accessory, Pet, Background, Frame
+- **FR-7.3.7**: Characters are displayed in community/leaderboard/chat
+
+#### FR-7.4: Item & Equipment System
+
+- **FR-7.4.1**: Item rarities: Common (60%), Uncommon (25%), Rare (10%), Epic (4%), Legendary (1%)
+- **FR-7.4.2**: Item types: Cosmetics (skins, frames), Equipment (stat boosts), Consumables (XP boosts)
+- **FR-7.4.3**: Items have level requirements
+- **FR-7.4.4**: Equipment provides bonuses: +XP%, +Gold%, +Combat Power, +Drop Rate
+- **FR-7.4.5**: Items can be enhanced/upgraded using materials
+- **FR-7.4.6**: Set bonuses for collecting matching equipment pieces
+- **FR-7.4.7**: Technology-themed items (React Shield, Angular Blade, Vue Staff, etc.)
+
+#### FR-7.5: Currency & Economy
+
+- **FR-7.5.1**: Primary currency: Gold (earned from activities, combat, achievements)
+- **FR-7.5.2**: Premium currency: Gems (optional purchase, also earnable via achievements)
+- **FR-7.5.3**: Skill Points: Earned per level, spent on perk tree
+- **FR-7.5.4**: Materials: Dropped from combat, used for crafting/upgrading
+- **FR-7.5.5**: Currency display always visible in UI header
+
+#### FR-7.6: Marketplace System
+
+- **FR-7.6.1**: Users can list items for sale (set Gold price)
+- **FR-7.6.2**: Marketplace fee: 5% of sale price
+- **FR-7.6.3**: Search/filter by: item type, rarity, price range, stats
+- **FR-7.6.4**: Auction system for rare items (24h/48h/72h durations)
+- **FR-7.6.5**: Price history graphs for popular items
+- **FR-7.6.6**: Transaction history and notifications
+- **FR-7.6.7**: Trade offers between users (item-for-item or item-for-gold)
+
+#### FR-7.7: Combat System (Test Battles)
+
+- **FR-7.7.1**: During tests, combat window appears alongside questions
+- **FR-7.7.2**: Each correct answer deals damage to the monster
+- **FR-7.7.3**: Wrong answers allow monster to attack (lose HP/combo)
+- **FR-7.7.4**: Combo system: consecutive correct answers multiply damage (2x, 3x, 5x, 10x)
+- **FR-7.7.5**: Critical hits on fast answers (within 25% of time limit)
+- **FR-7.7.6**: Monster defeated = loot drop (Gold, Materials, Items)
+- **FR-7.7.7**: Monster HP scales with test difficulty
+
+**Monster Types:**
+- Regular: Standard enemies per question
+- Elite: Appear on difficult questions (better drops)
+- Mini-Boss: Appear at module completion tests
+- Boss: Appear at branch/roadmap completion tests
+
+#### FR-7.8: Boss System
+
+- **FR-7.8.1**: Bosses appear at major milestones (module end, branch end, roadmap end)
+- **FR-7.8.2**: Boss fights require multiple correct answers to defeat
+- **FR-7.8.3**: Bosses have phases with increasing difficulty
+- **FR-7.8.4**: Boss mechanics: enrage timer, healing if too many wrong answers
+- **FR-7.8.5**: Boss loot: guaranteed rare+ item, large XP/Gold rewards
+- **FR-7.8.6**: Weekly World Bosses: community events where all users contribute damage
+- **FR-7.8.7**: Boss kill achievements and leaderboards
+
+**Boss Examples:**
+- The Legacy Code Golem (JavaScript basics boss)
+- CSS Chaos Hydra (CSS module boss)
+- Redux Overlord (State management boss)
+- The Production Bug (Full frontend path boss)
+- The Merge Conflict Dragon (Git module boss)
+
+#### FR-7.9: Perk System (Skill Trees)
+
+- **FR-7.9.1**: Skill points earned every level (1 per level, bonus at milestones)
+- **FR-7.9.2**: Four main perk trees matching branches: Frontend, Backend, Management, Operations
+- **FR-7.9.3**: Each tree has 100+ perks organized in tiers
+- **FR-7.9.4**: Perk tiers unlock at specific global levels (Tier 1: Lv1, Tier 2: Lv10, Tier 3: Lv25, etc.)
+- **FR-7.9.5**: Perks provide passive bonuses (XP boost, item drop rate, combat power, etc.)
+- **FR-7.9.6**: Ultimate perks at tree end require full path completion
+- **FR-7.9.7**: Respec available (costs Gold or Gems)
+
+**Perk Categories per Tree:**
+- Combat Perks: Damage, HP, Combo multipliers
+- Learning Perks: XP bonuses, faster completion
+- Fortune Perks: Better drops, more Gold
+- Social Perks: Friend bonuses, community rewards
+- Mastery Perks: Branch-specific bonuses
+
+#### FR-7.10: Daily & Weekly Systems
+
+- **FR-7.10.1**: Daily login rewards (escalating over 30 days, then resets)
+- **FR-7.10.2**: Daily quests: Complete 3 nodes, Pass 1 test, Win 5 battles
+- **FR-7.10.3**: Weekly challenges: Complete a module, Defeat a boss, Trade on marketplace
+- **FR-7.10.4**: Login streaks: 7-day, 30-day, 100-day milestones with exclusive rewards
+- **FR-7.10.5**: Rested XP bonus after being offline (max 3 days accumulation)
+
+#### FR-7.11: Leaderboards & Rankings
+
+- **FR-7.11.1**: Global XP leaderboard (all-time, monthly, weekly)
+- **FR-7.11.2**: Branch-specific leaderboards
+- **FR-7.11.3**: Combat power rankings
+- **FR-7.11.4**: Achievement point rankings
+- **FR-7.11.5**: Guild/Team leaderboards (future feature)
+- **FR-7.11.6**: Seasonal rankings with exclusive rewards
+
+#### FR-7.12: UI Requirements
+
+- **FR-7.12.1**: Persistent progress bar at screen bottom (XP to next level)
+- **FR-7.12.2**: Character portrait in header with level badge
+- **FR-7.12.3**: Currency display (Gold, Gems) in header
+- **FR-7.12.4**: Achievement unlock notifications (toast + animation)
+- **FR-7.12.5**: Level-up celebration overlay
+- **FR-7.12.6**: Combat results summary after each test
+- **FR-7.12.7**: Loot drop animations (items falling, rarity glow effects)
 
 ### FR-8: Admin Panel
 
